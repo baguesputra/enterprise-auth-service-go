@@ -11,6 +11,7 @@ import (
 func main() {
 
 	database.Connect()
+	database.ConnectRedis()
 
 	r := gin.Default()
 
