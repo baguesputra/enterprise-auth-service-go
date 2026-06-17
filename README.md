@@ -1,2 +1,19 @@
-# enterprise-auth-service-go
-Enterprise Authentication Service built with Golang, Gin, PostgreSQL, Redis and Docker
+# Enterprise Auth Service Go
+
+Authentication service built with:
+
+- Golang
+- Gin
+- PostgreSQL
+- Redis
+- Docker
+
+## Features
+
+- Register
+- Login
+- JWT Authentication
+- Refresh Token
+- Forgot Password
+- Email Verification
+- RBAC
