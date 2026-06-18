@@ -6,6 +6,8 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"github.com/baguesputra/enterprise-auth-service-go/internal/database"
+
+	"github.com/baguesputra/enterprise-auth-service-go/internal/handlers"
 )
 
 func main() {
@@ -19,8 +21,11 @@ func main() {
 		c.JSON(http.StatusOK, gin.H{
 			"status":   "ok",
 			"database": "connected",
+			"redis":    "connected",
 		})
 	})
+
+	r.POST("/api/v1/auth/register", handlers.Register)
 
 	r.Run(":8080")
 }
