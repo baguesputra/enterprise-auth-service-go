@@ -8,11 +8,19 @@ import (
 	"github.com/baguesputra/enterprise-auth-service-go/internal/database"
 
 	"github.com/baguesputra/enterprise-auth-service-go/internal/handlers"
+
+	"fmt"
+
+	"github.com/baguesputra/enterprise-auth-service-go/configs"
 )
 
 func main() {
 
+	configs.Load()
+	fmt.Println(configs.AppConfig.DBHost)
+
 	database.Connect()
+
 	database.ConnectRedis()
 
 	r := gin.Default()
@@ -27,5 +35,5 @@ func main() {
 
 	r.POST("/api/v1/auth/register", handlers.Register)
 
-	r.Run(":8080")
+	r.Run(":" + configs.AppConfig.AppPort)
 }
