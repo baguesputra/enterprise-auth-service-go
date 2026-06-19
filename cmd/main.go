@@ -17,10 +17,10 @@ import (
 func main() {
 
 	configs.Load()
-
-fmt.Println(configs.AppConfig.DBHost)
+	fmt.Println(configs.AppConfig.DBHost)
 
 	database.Connect()
+
 	database.ConnectRedis()
 
 	r := gin.Default()
@@ -35,5 +35,5 @@ fmt.Println(configs.AppConfig.DBHost)
 
 	r.POST("/api/v1/auth/register", handlers.Register)
 
-	r.Run(":8080")
+	r.Run(":" + configs.AppConfig.AppPort)
 }

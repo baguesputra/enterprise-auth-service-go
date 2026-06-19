@@ -2,17 +2,24 @@ package database
 
 import (
 	"context"
+	"fmt"
 	"log"
 
 	"github.com/redis/go-redis/v9"
+
+	"github.com/baguesputra/enterprise-auth-service-go/configs"
 )
 
 var Redis *redis.Client
 
 func ConnectRedis() {
 	Redis = redis.NewClient(&redis.Options{
-		Addr: "redis:6379",
-	})
+	Addr: fmt.Sprintf(
+		"%s:%s",
+		configs.AppConfig.RedisHost,
+		configs.AppConfig.RedisPort,
+	),
+})
 
 	_, err := Redis.Ping(context.Background()).Result()
 
