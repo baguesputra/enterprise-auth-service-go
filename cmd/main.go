@@ -8,9 +8,17 @@ import (
 	"github.com/baguesputra/enterprise-auth-service-go/internal/database"
 
 	"github.com/baguesputra/enterprise-auth-service-go/internal/handlers"
+
+	"fmt"
+
+	"github.com/baguesputra/enterprise-auth-service-go/configs"
 )
 
 func main() {
+
+	configs.Load()
+
+fmt.Println(configs.AppConfig.DBHost)
 
 	database.Connect()
 	database.ConnectRedis()
