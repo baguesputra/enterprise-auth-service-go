@@ -43,6 +43,18 @@ services:
     volumes:
       - redis_data:/data
 
+  migrate:
+    image: migrate/migrate
+
+    volumes:
+      - ./migrations:/migrations
+
+    depends_on:
+      - postgres
+
+    profiles:
+      - tools
+
 volumes:
   postgres_data:
   redis_data:
