@@ -2,45 +2,54 @@ package services
 
 import (
 	"errors"
+	"strings"
 
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/baguesputra/enterprise-auth-service-go/internal/database"
+	"github.com/baguesputra/enterprise-auth-service-go/internal/models"
+	"github.com/baguesputra/enterprise-auth-service-go/internal/repositories"
 )
 
-func Register(name, email, password string) error {
+type AuthService struct {
+	userRepo *repositories.PostgresUserRepository
+}
 
-	var count int
-
-	err := database.DB.QueryRow(
-		"SELECT COUNT(*) FROM users WHERE email = $1",
-		email,
-	).Scan(&count)
-
-	if err != nil {
-		return err
+func NewAuthService() *AuthService {
+	return &AuthService{
+		userRepo: repositories.NewUserRepository(),
 	}
+}
 
-	if count > 0 {
+func (s *AuthService) Register(
+	name string,
+	email string,
+	password string,
+) error {
+
+	email = strings.ToLower(email)
+
+	existingUser, _ :=
+		s.userRepo.FindByEmail(email)
+
+	if existingUser != nil {
 		return errors.New("email already exists")
 	}
 
-	hashedPassword, err := bcrypt.GenerateFromPassword(
-		[]byte(password),
-		bcrypt.DefaultCost,
-	)
+	hashedPassword, err :=
+		bcrypt.GenerateFromPassword(
+			[]byte(password),
+			bcrypt.DefaultCost,
+		)
 
 	if err != nil {
 		return err
 	}
 
-	_, err = database.DB.Exec(
-		`INSERT INTO users(name,email,password)
-		 VALUES($1,$2,$3)`,
-		name,
-		email,
-		string(hashedPassword),
-	)
+	user := &models.User{
+		Name:     name,
+		Email:    email,
+		Password: string(hashedPassword),
+	}
 
-	return err
+	return s.userRepo.Create(user)
 }
