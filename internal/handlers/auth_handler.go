@@ -5,8 +5,19 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/baguesputra/enterprise-auth-service-go/internal/helpers"
 	"github.com/baguesputra/enterprise-auth-service-go/internal/services"
 )
+
+type AuthHandler struct {
+	authService *services.AuthService
+}
+
+func NewAuthHandler() *AuthHandler {
+	return &AuthHandler{
+		authService: services.NewAuthService(),
+	}
+}
 
 type RegisterRequest struct {
 	Name     string `json:"name"`
@@ -14,31 +25,46 @@ type RegisterRequest struct {
 	Password string `json:"password"`
 }
 
-func Register(c *gin.Context) {
+func (h *AuthHandler) Register(
+	c *gin.Context,
+) {
 
 	var req RegisterRequest
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"message": "invalid request",
-		})
+
+		helpers.Error(
+			c,
+			http.StatusBadRequest,
+			"invalid request",
+		)
+
 		return
 	}
 
-	err := services.Register(
+	err := h.authService.Register(
 		req.Name,
 		req.Email,
 		req.Password,
 	)
 
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"message": err.Error(),
-		})
+
+		helpers.Error(
+			c,
+			http.StatusBadRequest,
+			err.Error(),
+		)
+
 		return
 	}
 
-	c.JSON(http.StatusCreated, gin.H{
-		"message": "user registered successfully",
-	})
+	helpers.Success(
+		c,
+		http.StatusCreated,
+		"user registered successfully",
+		gin.H{
+			"email": req.Email,
+		},
+	)
 }
