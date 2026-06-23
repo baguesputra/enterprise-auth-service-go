@@ -25,6 +25,13 @@ func main() {
 
 	r := gin.Default()
 
+	authHandler := handlers.NewAuthHandler()
+
+	r.POST(
+		"/api/v1/auth/register",
+		authHandler.Register,
+	)
+
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
 			"status":   "ok",
@@ -33,7 +40,6 @@ func main() {
 		})
 	})
 
-	r.POST("/api/v1/auth/register", handlers.Register)
 
 	r.Run(":" + configs.AppConfig.AppPort)
 }
